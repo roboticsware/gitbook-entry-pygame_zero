@@ -1,14 +1,13 @@
 # 5.6 Xazina sandig'ini ochish uchun parolni kiriting (Kiritish/Chiqarish)
 
-Biz o‘tgan boblarda sichqoncha orqali kiritish (click(bosish), drag(harakatlantirish) va boshqalar) haqida yetarlicha tajriba orttirdik. Bu bobda, mavzuga mos ravishda, klaviatura orqali kiritishni boshqarishni birinchi marta ko‘rib chiqamiz va o‘yin qiziqarliroq bo‘lishi uchun ovoz effektlari fayllarini ishlatib, ovozni qanday chiqarishni ham o‘rganamiz.
+Biz o'tgan boblarda sichqoncha orqali kiritish (bosish, sudrab olib borish va hk) haqida yetarlicha tajriba orttirdik. Bu bobda mavzuga mos ravishda klaviatura orqali kiritishni birinchi marta ko'rib chiqamiz va o'yin qiziqarliroq bo'lishi uchun ovoz effektlari fayllaridan foydalanib ovoz chiqarishni ham o'rganamiz.
 
-Ma'lumotingiz uchun, Entryda klaviatura kiritishida alohida kiritish oynasi orqali kerakli tarkiblarni kiritib yakuniy kiritishini belgilash uchun Enter tugmasini bosish orqali amalga oshiriladi, lekin Pygame Zeroda esa klaviaturadagi har bir bosish(hodisalar)da chaqiriladigan kolbek funksiyasi orqali kiritilgan tarkibni darhol yig'adi. Boshqacha qilib aytganda, u [hodisaga asoslangan paradigmad](https://roboticsware.gitbook.io/entry-python/dasturlash_paradigma/event-driven)an foydalanib dasturlash qilinadi.
+Ma'lumot uchun: Entryda klaviaturadan kiritish alohida kiritish oynasi orqali butun matn kiritilib, so'ng Enter tugmasini bosish orqali yakunlanar edi. Pygame Zeroda esa klaviaturaning har bir tugmasi bosilganda (hodisa sodir bo'lganda) chaqiriladigan kolbek funksiyasi orqali kiritilgan belgilar darhol yig'ib boriladi, ya'ni [hodisalarga asoslangan paradigma (Event-driven paradigm)](https://roboticsware.gitbook.io/entry-python/dasturlash_paradigma/event-driven) asosida ishlaydi.
 
-Siz avvalgi 5 ta misolni muvaffaqiyatli bajarganingiz sababli, endi sizni Pygame Zeroda endigina boshlovchi deb atash qiyin. Qolgan 2 ta misol ustida ishlash jarayonida, avvalo, kodning pastki qismidagi tushuntirishlarni ko‘rmasdan oldin, butun kodni ko‘zdan kechirish orqali tushunishga harakat qiling. Shundan keyin kod tushuntirishlariga e’tibor berib sinab ko‘ring. Bu kabi o‘rganish usuli sizning mahoratingizni oshirishning samarali yo‘lidir. Sizga ma’lumki, tezkor javoblar hech qachon bizning fikrlarimizni rivojlantirish imkoniyatini bermaydi.
+Siz avvalgi 5 ta misolni muvaffaqiyatli bajarganingiz sababli, endi sizni Pygame Zeroda yangi boshlovchi deb atab bo'lmaydi. Qolgan 2 ta misolda avvalo kodning tushuntirishlarini ko'rishdan oldin butun kodni ko'zdan kechirib, o'zingiz tushunishga harakat qiling, so'ngra tushuntirishlarni o'qing. Bunday o'rganish sizning dasturlash ko'nikmalaringizni yanada rivojlantiradi.
 
 {% code lineNumbers="true" %}
 ```python
-import pygame
 from pgzhelper import *
 
 WIDTH = 960
@@ -18,49 +17,41 @@ treasure = Actor("treasure_box", (WIDTH / 2, HEIGHT / 2))
 treasure.images = ["treasure_box", "treasure_box_o"]
 
 input_text = ""
+guide_text = "Please input a password."
 input_done = False
-input_rect = Rect(350, 450, 200, 50)
 
+input_rect = Rect(350, 450, 200, 50)
 guide_rect = Rect(300, 50, 400, 50)
 password = "1234"
-
 
 def draw():
     screen.blit("desert", (0, 0))
     treasure.draw()
 
-    # Tavsif matn maydoni
     screen.draw.filled_rect(guide_rect, 'black')
-    if input_done:
-        if input_text == password:
-            screen.draw.textbox("Xazina sizniki!", guide_rect)
-        else:
-            screen.draw.textbox("Parol noto'g'ri!", guide_rect)
+    screen.draw.textbox(guide_text, guide_rect)
 
-        pygame.display.update()
-        game.exit()
-    else:
-        screen.draw.textbox("Iltimos, parolni kiriting.", guide_rect)
-
-    # Kiritish matn maydoni
     screen.draw.filled_rect(input_rect, "pink")
     screen.draw.textbox(input_text, input_rect)
- 
- 
-def update():
-    if input_done:
-        if input_text == password:
-            treasure.sel_image("treasure_box_o")
-            sounds.cheer.play()
-        else:
-            sounds.warning.play()
- 
- 
+
 def on_key_down(key, unicode):
-    global input_text, input_done
+    global input_text, guide_text, input_done
+
+    if input_done:
+        return
 
     if key == keys.RETURN:
         input_done = True
+        if input_text == password:
+            guide_text = "You got it!"
+            treasure.image = "treasure_box_o"
+            sounds.cheer.play()
+        else:
+            guide_text = "You failed!"
+            sounds.warning.play()
+
+        clock.schedule(game.exit, 3)
+
     elif key == keys.BACKSPACE:
         input_text = input_text[:-1]
     else:
@@ -68,40 +59,42 @@ def on_key_down(key, unicode):
 ```
 {% endcode %}
 
-🔢 Keling, avval ushbu kodda bir necha marta ishlatilgan Rect haqida bilib olaylik. Nomining bosh harfi katta harf bilan boshlanishidan, Rect obyekt ekanini bilib olish mumkin. **Rect - bu Rectangle (to'rtburchak) so'zining qisqartmasi va u to'rtburchak shaklidagi maydonni ushlab turuvchi obyekt** bo'lib, o'yin sahnasida paydo bo'ladigan ko'pchilik obyektlar asosan to'rtburchak shaklida bo'lgani uchun Rect ishlatish keng tarqalgan. _Uni yaratish uchun 4 ta qiymat (left(chap), top(yuqor), width(kenglik), height(balanlik)) kerak bo'ladi. Birinchi ikkita qiymat (left, top) - bu to'rtburchakning ekranda qayerdan boshlanishini ko'rsatuvchi yuqori chap burchak koordinatalari, oxirgi ikkita qiymat (width, height) esa to'rtburchakning kengligi va balandligi bo'lib, ular bu maydonning o‘lchamini belgilaydi._
+🔢 Avvalo ushbu kodda ishlatilgan **Rect** haqida bilib olaylik. Katta harf bilan boshlanganidan Rect obyekt (klass) ekanini tushunish mumkin. **Rect — bu Rectangle (to'rtburchak) so'zining qisqartmasi bo'lib, to'rtburchak shaklidagi maydonni ifodalovchi obyekt** hisoblanadi. O'yin sahnasidagi aksariyat elementlar to'rtburchak shaklga ega bo'lgani sababli Rect juda keng qo'llaniladi. Uni yaratish uchun 4 ta qiymat (`left`, `top`, `width`, `height`) kerak: oldingi ikki qiymat (`left`, `top`) to'rtburchakning ekrandagi yuqori chap burchak boshlang'ich koordinatasi, oxirgi ikki qiymat (`width`, `height`) esa uning kengligi va balandligidir.
 
 <figure><img src="../.gitbook/assets/image (3).avif" alt="" width="375"><figcaption></figcaption></figure>
 
-Biz bu misolni ilgari Entry orqali yaratib ko'rganimiz uchun, ushbu misolda foydalanuvchi bilan matn orqali aloqa borligini bilamiz. Xazina sandig'ini ochish uchun parol kiritish talab qilinadi va kiritilgan parol to'g'ri yoki noto'g'riligiga qarab, yakunda xazinani olganingiz yoki yo'qmi ovoz va matn bilan ko'rsatiladi. Shunday qilib, biz ushbu misolda ikkita Rect kerakligini anglaymiz: biri foydalanuvchidan parolni kiritishni qabul qiladigan to'rtburchakli kiritish maydoni (**input\_rect**), ikkinchisi esa foydalanuvchiga nima qilish kerakligini yoki natijani ko'rsatadigan matn maydoni (**guide\_rect**) sifatida ishlatiladi.
+Ushbu misolda foydalanuvchi bilan matn orqali muloqot bor: xazina sandig'ini ochish uchun parol kiritish talab qilinadi va kiritilgan parol to'g'ri yoki noto'g'riligiga qarab natija ovoz va matn bilan ko'rsatiladi. Shunday qilib, bu yerda ikkita Rect kerak: biri foydalanuvchidan parolni qabul qiluvchi to'rtburchakli kiritish maydoni (**input_rect**), ikkinchisi esa yo'riqnoma yoki natijani ko'rsatuvchi matn maydoni (**guide_rect**).
 
-🔢 11-qatordagi **input\_done** o'zgaruvchisi flag(bayroq) o'zgaruvchisi bo'lib, pastdagi eslatmalarda aytilgan. U True(rost) yoki False(yolg'on) qiymatlaridan birini qabul qiladi.
+🔢 11-qatordagi **input_done** o'zgaruvchisi bayroqcha (flag) o'zgaruvchisi bo'lib, `True` yoki `False` mantiqiy qiymatini saqlaydi. Enter tugmasi bosilgan yoki bosilmaganligini aniqlash uchun ishlatiladi.
 
-{% hint style="info" %}
-Flag o'zgaruvchisi: dasturlashda kodlar orasidagi holatni ko'rsatish uchun ishlatiladigan "True yoki False" yoki "0 yoki 1" ikkilik qiymati (boolean)ga ega o'zgaruvchi.
+🔢 21~26-qatorlardagi **draw** funksiyasida **screen.draw.textbox** metodi ishlatilgan. Avval ko'rganimiz `screen.draw.text` metodidan farqi shundaki, `textbox` metodida chiqarish maydoni sifatida Rect uzatiladi. Agar Rect bilan belgilansa, matn o'sha maydondan chiqib ketmasdan maksimal mos o'lchamda chiziladi.
 
-Malumot: Wikipedia ([https://en.wikipedia.org/wiki/Flag\_(programming)](https://en.wikipedia.org/wiki/Flag_\(programming\)) )
-{% endhint %}
+Shuningdek, **screen.draw.filled_rect** orqali to'rtburchakka fon rangi berilib, avvalgi kadrda yozilgan matn usti toza yopiladi va yangi matn aniq ko'rinadi. Ekranda ko'rsatiladigan yo'riqnoma matni **guide_text** o'zgaruvchisida saqlanadi va dastlab `"Please input a password."` qiymatida bo'ladi.
 
-Aslida flag(bayroq) o'zgaruvchisi birinchi marta paydo bo'layotgani yo'q, u 5.4-bo'limdagi misollardan boshlab doim ishlatilgan. Uni asosan kiritish qurilmalari, masalan, sichqoncha va klaviatura yordamida kiritish tugagan paytni aniqlash uchun ishlatishadi. Qachon input\_done True(rost) qiymatiga ega bo'ladi? Bu ma'lumot 54-qatorda saqlanadi, parol raqamlari kiritilgandan so'ng **Enter** tugmasi bosilib, parol kiritish tugaganida **draw** funksiyasida 24-qatorda input\_done qiymati True bo'lganda parol to‘g‘ri yoki noto‘g‘ri kiritilgani aniqlanadi.
+🔢 Endi Enter tugmasi (`keys.RETURN`) bosilgan paytdagi jarayonni ko'rib chiqaylik.
+Parolni tekshirish, ovoz chiqarish va sandiqni ochish har bir kadrda takrorlanadigan ish emas, balki **Enter bosilgan aynan o'sha onda faqat bir marta bajarilishi kerak bo'lgan hodisa**dir.
 
-_Odatda flag o‘zgaruvchilarini ko‘p ishlatadigan kod yozish uslubi tavsiya etilmaydi, chunki bu kodning murakkabligini oshiradi va kodga texnik xizmat ko'rsatish qiyinlashadi. Ammo Pygame Zero kabi katta o‘yin sikli (game loop) va kolbekcallback) funksiyalariga asoslangan strukturalarda ularni ishlatishning muqarrar tomoni borligini tushunish foydali bo‘lishi mumkin._
+Enter tugmasi bosilganda kiritilgan parol to'g'ri parol (`"1234"`) bilan solishtiriladi:
 
-🔢 26, 28, 33-qatorlarda ishlatilgan **screen.draw.textbox** metodiga nazar solaylik. Ilgari ko'rganimiz **screen.draw.text** metodidan unchalik farq qilmaydi. Metod chaqirilganda ishlatilgan argumentlarni solishtirsak, matn chiqarilishi kerak bo'lgan joy Rect orqali berilmoqda. **text** metodida faqat matnning joylashuvini belgilash kerak bo'lsa, **textbox** metodida esa chiqarish maydoni belgilanadi. _Agar Rect bilan belgilansa, u holda maydondan chiqmasdan matn maksimal kattalikda chiqariladi._
+- **To'g'ri bo'lsa**: yo'riqnoma matni `"You got it!"`ga o'zgartiriladi, **`treasure.image = "treasure_box_o"`** orqali xazina sandig'i ochilgan tasvirga almashtiriladi va **`sounds.cheer.play()`** orqali quvonchli olqish ovozi yangraydi.
+- **Noto'g'ri bo'lsa**: yo'riqnoma matni `"You failed!"`ga o'zgartiriladi va **`sounds.warning.play()`** orqali ogohlantiruvchi xato ovozi yangraydi.
 
-Chiqarish maydonining hajmi doimiy bo‘lishi bizning maqsadimizga mos keladi, chunki ushbu maydonda matnning mazmuni doimiy ravishda o'zgarib turadi. Bunday holatda yangi matn yozishdan oldin eski matnni o'chirish kerak bo'ladi va maydonning doimiy bo‘lishi o‘chirishni osonlashtiradi. Agar maydon o‘zgaruvchan bo‘lsa, uni har safar eslab qolish va boshqarish kerak bo‘ladi. Shuningdek, **screen.draw.filled\_rect** metodidan foydalanib, Rectga fon rangini berishimiz matnni aniqroq ko‘rinishiga yordam beradi va avvalgi matnni o‘chiradi.
+O'yinda ovoz effektlaridan foydalanish o'yin zavqini oshirishda juda muhim. Foydalanish juda oson bo'lib, **`sounds.ovoz_fayl_nomi.play()`** shaklida chaqiriladi. Ovoz fayli oldindan `sounds` papkasida saqlangan bo'lishi kerak va Pygame Zero **wav hamda ogg formatlari**ni qo'llab-quvvatlaydi.
 
-Ekranda ko‘rsatiladigan matnlar uchta asosiy holatni ifodalaydi: 33-qatorda parol kiritishdan oldingi holat, 26 va 28-qatorlarda esa parolning to‘g‘ri yoki noto‘g‘riligiga bog‘liq bo‘lgan natija. Parol kiritilishi tugagandan so‘ng, 30-qatorda ishlatilgan **pygame.display.update()** metodi orqali natija darhol ekranga chiqariladi va **game.exit()** metodi bilan o‘yin tugatiladi, va shu bilan Pygame dasturi tugaydi.
+🔢 Nihoyat, 44-qatorga e'tibor qaratamiz:
 
-🔢 Agar parol kiritilishi muvaffaqiyatli bo‘lsa, xazina sandig‘i ochilgan tasviriga o'zgarishi kerak. Bunday holda, Actor obyektining tashqi ko‘rinishini o‘zgartirish va ovozli effektni chiqarish kabi jarayonlar **update()** kolbek funksiyasi ichida amalga oshirilishi kerakligini yodda tuting. [Oldingi bob](sakrashni_sanash.md)da Actor obyektining tashqi ko‘rinishi bir nechta rasmdan tashkil topganida, rasmlarni almashtirish uchun **next\_image** metodidan foydalangan edik. Biroq, bu safar 43-qatorda ma'lum bir rasmlarni to‘g‘ridan-to‘g‘ri almashtirish uchun **sel\_image** metodidan foydalanildi.
+```python
+clock.schedule(game.exit, 3)
+```
 
-O'yinda ovoz effektlaridan foydalanish foydalanuvchini jalb qilish va o'yin qiziqarligini oshirish uchun deyarli ajralmas deb aytish mumkin. Uni ishlatish qiyin emas. 45 va 47-qatorlardagi kabi **sounds.ovoz\_fayl\_nomi.play** metodi orqali chaqiriladi. Ovoz effektlari o'yinda ishlatiladigan resurslar (rasmlar, fontlar, ovozlar va hokazo) qatoriga kiradi va avvalgi resurslar kabi boshqariladi, lekin ovoz fayli oldindan **sounds** nomli papkada saqlangan bo'lishi kerak. Ovoz fayllari barcha fayl formatlarini qo'llab-quvvatlamaydi, faqat **wav** va **ogg** formatlaridan foydalanishni unutmang. &#x20;
+1.4 bo'limda o'rgangan soat yordamchisi (**clock**) yana yordamga keladi! Foydalanuvchi g'alaba yoki xato natijasi va ovoz effektini bemalol ko'rib eshitishi uchun soat yordamchisiga **3 soniyadan keyin o'yinni xavfsiz tugatishni (`game.exit`)** topshiramiz. Shu tarzda ekran birdaniga o'chib qolmasdan, o'yin silliq va ravon yakunlanadi.
 
-_Ovozlar ikkita bo'limga bo'linadi: o'yindagi muayyan hodisalar uchun ishlatiladigan ovoz effektlari va butun o'yin davomida yangraydigan fon musiqasiga bo'linadi. Fon musiqasini ijro etish uchun **Pygame Zero** tomonidan taqdim etilgan **Music** obyektidan foydalanish mumkin. Undan qanday foydalanishni_ [_kutubxona qo'llanmasi_](https://pygame-zero.readthedocs.io/en/stable/builtins.html#music)_dan o'rganish tavsiya etiladi._
+Shuningdek, 30-qatordagi `if input_done: return` kodi agar foydalanuvchi Enter tugmasini bosib natija chiqqan bo'lsa, klaviaturani qayta bosganda ortiqcha belgilar yozilmasligini ta'minlaydi.
 
-🔢 Nihoyat, 50-qatordagi har safar klaviatura tugmasi bosilganda ishlaydigan **on\_key\_down** kolbek funksiyasini ko'rib chiqamiz. Klaviatura tugmachasi bosilganida, key va unicode qiymatlari uzatiladi. **key** qaysi tugma bosilganligini aniqlash uchun ishlatiladi, **unicode** esa maxsus tugma (Ctrl, Shift, Esc) emas, balki harflar yoki raqamlar bo'lsa, bu qiymatni oladi. 58-qatordagi **input\_text += unicode** kodi klaviaturada bosilgan qiymatni **input\_text** o'zgaruvchisiga qo'shib boradi.
+🔢 Klaviatura tugmasi bosilganda **on_key_down** kolbek funksiyasiga `key` va `unicode` argumentlari uzatiladi. `key` bosilgan maxsus tugmani (Enter, Backspace kabi) aniqlashda, `unicode` esa harf yoki son belgilarini olishda ishlatiladi. 48-qatordagi `input_text += unicode` kiritilgan harflarni **input_text** matniga qo'shib boradi.
 
-Agar foydalanuvchi parolni noto‘g‘ri kiritgan bo‘lsa, u **Backspace** tugmasini bosib o‘chira oladi. Bu 55 , 56-qatorlarda amalga oshirilgan. 56-qatordagi **input\_text\[:-1]** sintaksisi Python tilining qulay **slicing** (kesish)sintaksislaridan biri bo'lib, boshqa tillarda bu odatda mavjud emas. -1 qiymati **input\_text** satrli qiymatining oxirgi belgisi tashlab yuborilishini bildiradi va shu tariqa oxirgi belgi o‘chiriladi. Slicing juda foydali bo'lsada, agar bu mavzu haqida batafsil yozsam, bu mavzu ancha uzunlashib ketadi, shuning uchun yaxshisi internetdagi yaxshi manbalarni o'rganishni tavsiya qilamiz.
+Agar foydalanuvchi adashib yozgan bo'lsa, **Backspace** tugmasi orqali oxirgi belgini o'chirish imkoniyati 46-qatordagi **`input_text = input_text[:-1]`** orqali amalga oshirilgan. Bu Python tilining qulay **kesish (slicing)** sintaksisidir. `-1` qiymati matnning eng oxirgi belgisidan tashqari qolgan barcha belgilarni qaytarib beradi, natijada oxirgi belgi o'chirilgandek taassurot qoldiradi.
 
-6-misolning natijasini tekshirib chiqqanimizdan so‘ng, kitobning so‘nggi, 7-misoliga o‘tamiz.
+6-misolning natijasini ko'rib chiqib, kitobning so'nggi 7-misoliga o'tamiz.
 
 <figure><img src="../.gitbook/assets/ezgif-6-731cb19a92.gif" alt=""><figcaption></figcaption></figure>

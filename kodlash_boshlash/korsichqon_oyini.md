@@ -1,10 +1,11 @@
 # 5.7 Ko'rsichqon o'yini yasash (Jamlash)
 
-Va nihoyat, sizni ushbu kitobning so‘nggi misoliga yetib kelganingiz bilan sizni tabriklayman. Oldingi misollarni muvaffaqiyatli o‘zlashtirib, shu bosqichga yetib kelganingizda, Python kodlashning zavqini ham asta-sekin his qila boshlagan bo‘lsangiz kerak. Kutilganidan ko‘ra matnli kodlash juda qiyin yoki zerikarli bo‘lmaganiga ishonaman. Agar shunday bo'lsa, siz bu kitobning asosiy maqsadi bo‘lgan matnli kodlash olamiga kirish vazifasini to‘liq bajardim deb hisoblasangiz bo‘ladi.
+Va nihoyat, ushbu kitobning so'nggi misoliga yetib kelganingiz bilan sizni tabriklayman. Oldingi misollarni muvaffaqiyatli o'zlashtirib shu bosqichga yetib kelgan bo'lsangiz, Python dasturlashning zavqini ham asta-sekin his qila boshlagan bo'lsangiz kerak. Matnli kodlash kutilganidek juda qiyin yoki zerikarli emasligiga ishonamiz. Agar shunday bo'lsa, siz ushbu kitobning asosiy maqsadi bo'lgan matnli dasturlash olamiga kirish vazifasini to'liq bajardingiz deb hisoblasangiz bo'ladi.
 
-So‘nggi misol hozirgacha bo‘lgan misollarning umumiy ko‘rinishi bo‘lib, oldingilariga qaraganda biroz murakkabroq. Ammo, vaqt ajratib, bosqichma-bosqich tushunib borsangiz, buni ham uddalaysiz.
+So'nggi misol hozirgacha ko'rilgan barcha mavzularning umumiy jamlanmasi bo'lib, oldingilariga qaraganda biroz murakkabroq. Ammo shoshmasdan, bosqichma-bosqich tushunib borsangiz, buni ham osonlik bilan o'zlashtirasiz.
 
 {% code lineNumbers="true" %}
+
 ```python
 from pgzhelper import *
 import random
@@ -16,82 +17,116 @@ hammer = Actor('toy_hammer', (WIDTH / 2, HEIGHT / 2))
 hammer.scale = 0.5
 hammer.angle = 40
 
-score= 0
+score = 0
 hammer_pressed = False
 
 GAP_FROM_SCR = 50
 moles = []
 for _ in range(6):
     mole = Actor('mole')
-    mole.anchor = ('left', 'top')
-    x = random.randint(GAP_FROM_SCR, WIDTH - mole.width + GAP_FROM_SCR)
-    y = random.randint(GAP_FROM_SCR, HEIGHT - mole.height + GAP_FROM_SCR)
-    mole.pos = (x, y)
     mole.scale = 0.5
+    mole.anchor = ('left', 'top')
+    x = random.randint(GAP_FROM_SCR, WIDTH - mole.width - GAP_FROM_SCR)
+    y = random.randint(GAP_FROM_SCR, HEIGHT - mole.height - GAP_FROM_SCR)
+    mole.pos = (x, y)
     mole.visible = False
     moles.append(mole)
 
-
 def draw():
-    global score
     screen.blit('field', (0, 0))
 
     for mole in moles:
-        if mole.visible: 
+        if mole.visible:
             mole.draw()
-        if hammer_pressed and mole.visible and mole.collide_pixel(hammer):
-            sounds.toi.play()
-            moles.remove(mole)
-            score += 1
 
     hammer.draw()
-    screen.draw.text('Hisob: ' + str(score), (20, 20), color='black')
-
+    screen.draw.text('Score: ' + str(score), (20, 20), color='black')
 
 def update():
-    if random.randint(0, 10) == 0:
-        if len(moles) != 0:
-            mole_list = random.sample(moles, 1)
-            mole_list[0].visible = not mole_list[0].visible
-        else:
-            game.exit()
+    global score
 
+    if random.randint(0, 10) == 0 and len(moles) > 0:
+        mole = random.choice(moles)
+        mole.visible = not mole.visible
+
+    if hammer_pressed:
+        for mole in moles:
+            if mole.visible and mole.collide_pixel(hammer):
+                sounds.toi.play()
+                moles.remove(mole)
+                score += 1
+                if len(moles) == 0:
+                    clock.schedule(game.exit, 2)
+                break
 
 def on_mouse_move(pos):
-    hammer.centerx, hammer.centery = pos
-
+    hammer.pos = pos
 
 def on_mouse_down():
     global hammer_pressed
-    hammer_pressed = True
     animate(hammer, angle=75, tween='accelerate', duration=0.1, on_finished=animation_done)
-    
+    hammer_pressed = True
 
 def animation_done():
     global hammer_pressed
     animate(hammer, angle=40, tween='accelerate', duration=0.1)
     hammer_pressed = False
 ```
+
 {% endcode %}
 
-🔢 Entry versiyasidagi ko'rsichqonlarni tutish o‘yinidan farqli jihati shundaki, Entry versiyasida ko'rsichqonlarning joylashuvi o‘zgarmas, lekin Pygame Zero versiyasida ko'rsichqonlar boshlang‘ich holatda tasodifiy(random) tarzda joylashtiriladi. Avval tasodifiylikdan foydalanish uchun alohida tashqi modul, ya'ni **random** moduli kerak bo‘ladi, shuning uchun 2-qatorda ushbu modul **import** qilinmoqda. 14\~24-qatorlardagi kodlar ekranda tasodifiy joylashishi kerak bo‘lgan jami 6 ta ko'rsichqon Actor obyektlarini yaratib, bu yaratilgan 6-tasini **moles**(ko'rsichqonlar) degan ro‘yxat(list)ga joylashtirib ishlatadi.
+🔢 Entry versiyasidagi ko'rsichqonlarni tutish o'yinidan farqli jihati shundaki, Entry versiyasida ko'rsichqonlarning joylashuvi o'zgarmas edi, Pygame Zero versiyasida esa ko'rsichqonlar boshlang'ich holatda tasodifiy (random) tarzda joylashtiriladi.
 
-19-20-qatorlarda foydalanilgan **randint** metodini Entryda foydalanilgan "tasodifiy son" bloki bilan solishtirsak, katta farqi yo‘q. U tasodifiy son tanlash uchun diapazonning eng kichik va eng katta qiymatlarini argument sifatida qabul qiladi. Lekin, metod nomida int(integer, butun son) bo‘lganligi sababli, u faqat butun sonlar diapazonida tanlov qilishi mumkin. Agar haqiqiy sonlar (float) qiymatlari kerak bo‘lsa, **randfloat** metodidan foydalanish mumkin.
+Tasodifiy sonlardan foydalanish uchun 2-qatorda Pythonning standart **random** moduli import qilinmoqda. 14~24-qatorlardagi kodlar ekranda tasodifiy joylashtiriladigan jami 6 ta ko'rsichqon Actor obyektini yaratadi va ularni **moles** ro'yxatida saqlaydi.
 
-**randint** metodiga yuborilayotgan eng kichik va eng katta qiymatlar uchun **GAP\_FROM\_SCR** deb nomlangan 50 piksellik bo‘shliq(margin) qiymati ishlatilmoqda. Maqsad shuki, tasodifiy joylashuv paytida o‘yin ekrani chetiga juda yaqin joylashib qolmasligi uchun, ko'rsichqonlar tasvirlari ekran chetida chiqib ketmasligi va qirqilib qolmasligi uchun ekrandan 50 piksellik ichkariga tortib tasodifiy qiymatlarni aniqlash kerak.
+19-20-qatorlarda ishlatilgan **randint** metodi belgilangan oraliqdan tasodifiy butun son tanlovchi funksiyadir. Bu yerda **GAP_FROM_SCR** nomi bilan 50 piksellik hoshiya (margin) ishlatilmoqda. Agar ko'rsichqonlar ekran chetiga juda yaqin joylashsa, ularning tasviri ekrandan chiqib kesilib qolmasligi uchun ekrandan 50 piksel ichkariroqda joylashtiriladi.
 
-23-qatordagi **visible**(ko‘rinuvchan) deb nomlangan yangi obyekt xususiyati ishlatilmoqda, **aslida bu Actor obyektida mavjud bo‘lmagan xususiyatdir. Bizning o‘yinda ko’rsichqonlar ekranda ko‘rinishi yoki ko‘rinmasligini aniqlash uchun bu yangi xususiyatni qo‘shimcha qilib atayin yasadik. Shu kabi Pythonda siz ham kerak bo‘lsa, mavjud obyektlarga o‘z yangi xususiyatlaringizni qo‘shishingiz mumkin.** _Maqsad, ko'rsichqonlar o‘yinida ko'rsichqonlar ko‘rinib yoki ko‘rinmasligini farqlash, bu o‘tgan bobda ko‘rsatilgan flag(bayroq) o‘zgaruvchisi kabi ishlaydi._
+22-qatorda **visible** (ko'rinish) nomli yangi xususiyat ishlatilgan. Aslida bu Actor obyektida oldindan mavjud bo'lmagan xususiyatdir. O'yinda ko'rsichqon ekranda ko'rinyaptimi yoki yer tagida yashiringanmi ekanini bildirish uchun biz o'zimiz yangi xususiyat qo'shib oldik. Shunday qilib, Pythonda kerak bo'lsa obyektlarga o'zingiz istagan yangi xususiyatlarni osongina qo'shishingiz mumkin.
 
-🔢 O‘yinni qiziqarli qilish uchun tasodifiy ko'sichqonning ko‘rinishi yoki ko‘rinmasligi ham tasodifiy bo‘lishi kerak. Buni amalga oshiruvchi kod **update** kolbek funksiyasida 44\~47-qatorlarda joylashgan. Biz o‘yinda ishlatiladigan obyektlarning joylashuvi, holati va boshqa ma'lumotlarini yangilab turadigan update(yangilash) funksiyasi juda tez-tez chaqirilishini bilamiz, lekin qancha tez-tezligini yaxshi bilmasdik. Endi nihoyat, bu tezlik haqida gapirishimiz kerak, bu soniyada 60 kadr tezlik (60 FPS: Frames Per Second)da amalga oshiriladi. Bu juda tez, soniyasiga 60 marta chaqiriladi. Masala shundaki, 60 FPS tezligi biz uchun juda tez, bizga juda tez yoki juda sekin bo‘lmagan holda o‘yin qiziqarli bo‘lishi uchun qolgan ko'rsichqonlar orasidan tasodifiy tarzda (0-10 oralig‘idagi qiymatlarda 0 tanlanganida) ko‘rinish/ko‘rinmasligini aniqlash kerak. Ushbu tasodifiy tezligi 44-qatorda amalga oshirilgan. Tirik qolgan ko'rsichqonlardan birini tasodifiy tanlash **random.sample** metodi yordamida 45, 46-qatorlarda amalga oshirildi va 47-qatorda tanlangan ko'rsichqonning ko‘rinish xususiyatini o‘zgartirish orqali ko‘rinish yoki ko‘rinmasligi boshqariladi.
+🔢 26~34-qatorlardagi **draw** kolbek funksiyasi faqat sof chizish bilan shug'ullanadi: maysazor fon tasviri chiziladi, `moles` ro'yxatidagi ko'rsichqonlardan faqat `visible == True` (ko'rinadigan) bo'lganlari chiziladi, so'ngra bolg'acha va joriy ochko (`score`) ekranga chiqariladi.
 
-🔢 Endi qolgan kodning katta qismi rezina bolg‘achaning animatsiyasi bilan bog‘liq. Agar oldingi misolda animatsiya bitta Actor ichida bir nechta tasvirlarning aylanishi orqali amalga oshirilgan bo‘lsa, bu safargi animatsiya hozirgi joydan belgilangan joyga yoki burchakka ma’lum bir vaqt ichida harakat qilishni o‘z ichiga oladi. Rezina bolg‘acha sichqoncha bosilgan vaqtda bolg‘achaning urish harakatini taqlid qilish uchun oldinga taxminan 75 daraja burchakka buriladi, so‘ngra yana hozirgi burchak (40 daraja) holatiga tezda qaytadi. 59-qatorda **animate** metodi birinchi marta ishlatilgan bo‘lib, jami 5 ta argumentlar qabul qiladi. Bularni quyidagicha umumlashtirish mumkin: qaysi obyekt (bu yerda **hammer**), uning qaysi xususiyati (bu yerda **angle**), qancha vaqt ichida (bu yerda **0,1 soniya**), qanday animatsiya turi (bu yerda **accelerate**) bajariladi. accelerate nomli animatsiyaning turi vaqt o‘tishi bilan tezlik oshib borishini ta’minlovchi animatsiyadir. Bunday turlarning jami 10 tasi mavjud bo‘lib, ularning har biri haqida batafsil ma’lumotni [kutubxona qo‘llanmasi](https://pygame-zero.readthedocs.io/en/stable/builtins.html#animations)dan topishingiz mumkin. Argumentlar orasida oxirgi **on\_finished** parametri ham qiziqish uyg‘otishi mumkin. Bu yerda 62-qatorda e'lon qilingan **animation\_done** nomli funksiya nomi qiymat sifatida uzatilgan. Ha, bu parametrning nomi kabi, animatsiya tugagach, uzatiladigan kolbek funksiyasini ta’minlaydi. Buning turli maqsadlari bo‘lishi mumkin, lekin bizning maqsadimiz shundaki, rezina bolg‘achaning egilishi animatsiyasi tugagandan so‘ng, darhol hozirgi joyga qaytish animatsiyasi davom ettiriladi.
+🔢 36~53-qatorlardagi **update** kolbek funksiyasi o'yin siklining yuragi bo'lib, soniyasiga taxminan 60 marta (60 FPS) chaqiriladi. Bu yerda ikkita asosiy ish bajariladi:
 
-🔢 Foydalanuvchi ko'rsichqonni qachon urganligini qanday aniqlashimiz mumkin? 34-qatorda bu savolga javob mavjud. 3 ta shart bir vaqtda bajarilishi kerak. Rezina bolg‘achaning animatsiyasi oldinga egilib turgan bo‘lishi kerak (ya'ni bolg‘acha ko‘tarilayotgan paytda emas), ko'rsichqon yashirin holatda emas, balki ekranda ko‘rinib turishi kerak va oxirgi shart, bolg‘acha va ko'rsichqon o‘rtasida to‘qnashuv tekshiruvi muvaffaqiyatli o‘tishi kerak. Ushbu 3 ta shart bajarilganda ko'rsichqon urilgan hisoblanadi. Muvaffaqiyatli zarbadan so‘ng ovozli effekti chiqadi (35-qator), urilgan ko'rsichqon moles ro‘yxatidan o‘chirib tashlanadi (36-qator) va oxirgi bosqichda o‘yinda to‘plangan ochkolar hisoblanadi (37-qator).
+1. **Ko'rsichqonlarning tasodifiy paydo bo'lishi va yo'qolishi** (39~41-qatorlar):  
+   `random.randint(0, 10) == 0` sharti orqali juda tez ham, juda sekin ham bo'lmagan qulay oraliqda tasodifan bir ko'rsichqon tanlanadi (`random.choice(moles)`) va uning `visible` xususiyati teskarisiga (`not mole.visible`) o'zgartiriladi.
 
-Shu bilan ko'rsichqon o‘yinining barcha kodlari haqida tushuntirish yakunlandi va oxirgi bosqichda o‘yin natijasini ko‘rish bilan tugatamiz.
+2. **Ko'rsichqonni urishni aniqlash** (43~52-qatorlar):  
+   Foydalanuvchi ko'rsichqonni urganini aniqlash uchun quyidagi **3 ta shart** bir vaqtda bajarilishi kerak:
+   - Bolg'acha pastga zarba berayotgan holatda bo'lishi kerak (`hammer_pressed == True`)
+   - Ko'rsichqon yer tagida yashiringan emas, ekranda ko'rinib turishi kerak (`mole.visible == True`)
+   - Bolg'acha va ko'rsichqon o'rtasida piksel darajasidagi aniq to'qnashuv bo'lishi kerak (`mole.collide_pixel(hammer)`)
+
+Ushbu 3 ta shart bajarilganda quvnoq zarba ovozi yangraydi (`sounds.toi.play()`), urilgan ko'rsichqon `moles` ro'yxatidan o'chiriladi va hisob 1 taga oshiriladi (`score += 1`). Bitta zarba bilan birdaniga bir nechta ko'rsichqon tushib ketmasligi uchun `break` orqali sikldan darhol chiqiladi. Agar barcha ko'rsichqonlar tutilsa (`len(moles) == 0`), 1.4 bo'limda o'rgangan soat yordamchisi **`clock.schedule(game.exit, 2)`** orqali 2 soniyadan so'ng o'yin chiroyli tarzda yakunlanadi.
+
+🔢 55-56-qatorlardagi **on_mouse_move** kolbek funksiyasida `hammer.pos = pos` orqali sichqoncha ko'rsatkichi harakatiga mos ravishda bolg'acha ekranda real vaqtda ergashib yuradi.
+
+🔢 58~68-qatorlar sichqoncha bosilgandagi rezina bolg'acha zarbasi animatsiyasini boshqaradi:
+
+1. 58~62-qatorlardagi **`on_mouse_down`**:
+   - Sichqoncha tugmasi bosilganda bolg'acha ko'rsichqonni urishi uchun 75 daraja burchakka tez (0.1 soniyada) buriladigan **`animate`** funksiyasi ishga tushadi.
+   - Bu vaqtda **`hammer_pressed = True`** qilib yoqiladi, natijada bolg'acha pastga tushayotgan paytda `update()` funksiyasida zarba aniqlanishi mumkin bo'ladi.
+   - Bolg'acha 75 darajaga to'liq yetib animatsiya tugagach, avtomatik ravishda 65-qatordagi `animation_done` kolbek funksiyasi chaqiriladi.
+
+{% hint style="info" %}
+`animate()` — obyekt xususiyatlarini vaqt o'tishi bilan mayin o'zgartirib beruvchi Pygame Zeroning ichki funksiyasidir.
+
+- **Nishon obyekt (`hammer`)**: animatsiya qo'llanadigan obyekt
+- **Maqsadli xususiyat (`angle=75`)**: o'zgartiriladigan xususiyat nomi va oxirgi qiymati
+- **`tween='accelerate'`**: animatsiya effekti (`'linear'` bir tekis tezlik bo'lsa, `'accelerate'` borgan sari tezlashuvchi harakatdir)
+- **`duration=0.1`**: animatsiya davom etish vaqti (0.1 soniya)
+- **`on_finished=animation_done`**: animatsiya tugashi bilanoq avtomatik chaqiriladigan kolbek (Callback) funksiya
+
+Pygame Zero jami 10 xil tween animatsiya effektlarini taqdim etadi, to'liq parametrlarni [rasmiy hujjatlar](https://pygame-zero.readthedocs.io/en/stable/builtins.html#animations)dan ko'rishingiz mumkin.
+{% endhint %}
+
+2. 65~68-qatorlardagi **`animation_done`**:
+   - Urib bo'lgan bolg'achani yana dastlabki burchak (40 daraja) holatiga ko'tarish animatsiyasini bajaradi.
+   - Shu bilan birga **`hammer_pressed = False`** ga o'zgartirilib, bolg'acha yuqoriga ko'tarilayotganda ko'rsichqonlar tasodifan urilib ketmasligi uchun zarba holati xavfsiz o'chiriladi.
+
+Shu bilan ko'rsichqon o'yinining barcha kodlari tushuntirildi. O'yin natijasini ko'rib chiqish bilan ushbu bo'limni yakunlaymiz.
 
 <figure><img src="../.gitbook/assets/image (1) (1).gif" alt=""><figcaption></figcaption></figure>
 
-Ushbu kitobni shu misolgacha tugatganlarni yana bir bor tabriklayman. Bu bilan siz nihoyat Pygame Zero boshlang'ich darajasidan o'tdingiz. Shunday qilib, endi siz Pygame Zeroning yanada ilg'or darajasiga o'tishga tayyorsiz. [Kitobning keyingi darajasi](https://roboticsware.gitbook.io/python-pygame_zero)da siz Python kodlash ko'nikmalaringizni biz hozirgacha ko'rgan misollardan farq qiladigan va haqiqiy o'yinga o'xshash o'yinlar yaratish orqali yanada qiziqarli tarzda rivojlantirasiz. Siz hayajonlana boshladingizmi? Matnli dasturlash bo'yicha birinchi sayohatingizda sizga hamroh bo'lganimdan xursand bo'ldim va muallif sizning sayohatingizda sizni xursand qilishda davom etadi. Bundan tashqari, men kodlash sayohatingizda sizga amaliy yordam beradigan va o'rganishingizga yordam beradigan kodlash vositalari va kitoblarni tayyorlashni davom etaman. Va nihoyat, agar sizda tushunarsiz misollar haqida savollaringiz yoki qo'shimcha fikrlaringiz bo'lsa, iltimos, onlayn hamjamiyat orqali bog'laning. Sizning sayohatingiz hech qachon yolg'iz emas!
+Ushbu kitobni to'liq yakunlaganingiz bilan sizni yana bir bor chin dildan tabriklayman! Siz nihoyat Pygame Zero boshlang'ich bosqichini muvaffaqiyatli bosib o'tdingiz. Endi siz Pygame Zeroning yanada chuqurlashtirilgan keyingi bosqichiga o'tishga to'liq tayyorsiz. [Keyingi bosqich kitobi](https://roboticsware.gitbook.io/python-pygame_zero)da siz yanada haqiqiy va qiziqarli o'yinlarni yaratish orqali Python dasturlash mahoratingizni yangi cho'qqilarga olib chiqasiz. Matnli dasturlashdagi ilk qadamlaringizda sizga hamroh bo'lganimdan mamnunman. Dasturlash yo'lingizda muvaffaqiyatlar tilayman!
 
-☀️ Muallif tomonidan 2024 yilning jazirama yozi oxirida chop etilgan ☀️
+☀️ Muallif tomonidan 2024 yilning jazirama yozida taqdim etildi ☀️

@@ -10,11 +10,51 @@ pgzhelper birinchi bo'lib **Cort**, Singapurdagi dasturchi, Scratch blokli kodla
 from pgzhelper import *
 ```
 
-Kodning birinchi qatori pgzhelper kutubxonasini chaqiradigan qismdir. Kutubxonani chaqirishning ikki asosiy usuli mavjud. Odatda siz _import pgzhelper_ deb ishlatishga odatlangan bo'lsangiz kerak, lekin bu holda kutubxonani yangi sintaksis yordamida chaqirish kerak bo'ladi.
+Kodning eng birinchi qatori boya tanishtirilgan `pgzhelper` kutubxonasini chaqiradigan (import qiladigan) qismdir. Pythonda kutubxonalarni chaqirishda tez-tez ishlatiladigan asosiy usul va ushbu safar ishlatilgan yangi usulni taqqoslab ko'raylik.
 
-> **from** kutubxona nomi **import** \*
+#### 1. Avvalgi asosiy usul: `import kutubxona_nomi`
 
-Uni shunday chaqirishning afzalligi **avval siz kutubxona ichidagi funksiyani chaqirish uchun doimo <\<kutubxona nomi.funksiya nomi>> sintaksisidan foydalanishingiz kerak bo'lgan bo'lsa, endi siz uni avvalgidek, xuddi shu tarzda ishlatishingiz mumkin, faqat funksiya nomi yordamida, old tomonda kutubxona nomi ko'rsatmasdan.**
+Python o'rganishda birinchi duch keladigan usul quyidagicha:
+
+```python
+import pgzhelper
+```
+
+Bu usul o'xshatish bilan aytganda **"pgzhelper nomli asboblar qutisini butunligicha xonaning bir burchagiga olib kelib qo'yish"**ga o'xshaydi. Asboblar qutisi ichidagi asboblarni (funksiya, klass va hk) olib ishlatish uchun har safar quti nomini oldiga yozish kerak bo'ladi:
+
+```python
+pgzhelper.funksiya_nomi()
+```
+
+Ushbu usul asbob qaysi qutiga tegishli ekanligini aniq bilish imkonini beradi, biroq o'yin yaratishda tez-tez ishlatiladigan har bir funksiya oldidan `pgzhelper.` deb yozish kodni uzunlashtiradi va yozishni noqulay qiladi.
+
+#### 2. Bu safar ishlatilgan usul: `from kutubxona_nomi import *`
+
+Shuning uchun bu safargi kodda quyidagi sintaksis ishlatildi:
+
+> **from** kutubxona_nomi **import** \*
+
+Inglizcha jumlani o'qigandek to'g'ridan-to'g'ri tarjima qilsak, tushunish juda oson:
+
+- **`from pgzhelper`**: `pgzhelper` asboblar qutisidan
+- **`import`**: olib kelish
+- **`*` (yulduzcha / asterisk)**: **hammasini (All)**!
+
+Ya'ni, **"pgzhelper asboblar qutisidagi barcha asboblarni olib, stolim ustiga to'liq yoyib qo'yaman"** degan ma'noni anglatadi. Shunday qilsak, asboblardan foydalanganda har safar asboblar qutisi nomini yozmasdan, to'g'ridan-to'g'ri asbob nomining o'zini (funksiya nomini) chaqirib qulay foydalanish mumkin bo'ladi.
+
+| Taqqoslash          | `import pgzhelper`                          | `from pgzhelper import *`                                             |
+| :------------------ | :------------------------------------------ | :-------------------------------------------------------------------- |
+| **O'xshatish**      | Asboblar qutisini xonaga olib kelib qo'yish | Qutidagi barcha asboblarni stol ustiga yoyib qo'yish                  |
+| **Chaqirish usuli** | `pgzhelper.funksiya_nomi()`                 | `funksiya_nomi()`                                                     |
+| **Kod misoli**      | `pgzhelper.change_image(...)`               | `change_image(...)`                                                   |
+| **Xususiyati**      | Har safar `pgzhelper.` deb yozish kerak     | Prefiksiz funksiya nomi to'g'ridan-to'g'ri yozilib, kod ixchamlashadi |
+
+{% hint style="info" %}
+**Foydali Python ma'lumoti: `*` (Wildcard)**  
+Kompyuter sohasida yulduzcha (`*`) belgisi ko'pincha **"hamma narsa (barchasi)"**ni anglatuvchi universal belgi (Wildcard) sifatida ishlatiladi. Pythonda ham `import *` "kutubxona ichidagi hamma narsani bir vaqtning o'zida olib kelish" degan ma'noni bildiradi.
+
+Juda katta hajmdagi professional dasturlarda nomlar chalkashishining (nomlar to'qnashuvi) oldini olish uchun faqat kerakli funksiyalarni tanlab olib kelish (`from kutubxona import maxsus_funksiya`) tavsiya etilsa-da, bizning ta'limiy amaliyotimizda kodni tushunish qulay bo'lishi uchun `from kutubxona_nomi import *` usulidan foydalanamiz.
+{% endhint %}
 
 ### Entry koordinatalari tizimi va Pygame koordinatalari tizimini taqqoslash
 
@@ -25,6 +65,7 @@ Biz yaxshi bilganimizdek, Entrydagi koordinatalar tizimi quyidagi chapdagi rasmd
 Keling, hozircha Entryning natijalar ekrani hajmini taqlid qilaylik. Shuning uchun ekranning kengligi va balandligi mos ravishda 480 va 270 pikselni tashkil qiladi va shunga asoslanib, kod quyidagicha bo'ladi:
 
 {% code lineNumbers="true" %}
+
 ```python
 from pgzhelper import *
 
@@ -32,6 +73,7 @@ TITLE = 'Kuchuk va Mushuk salom aytadi'
 WIDTH = 480
 HEIGHT = 270
 ```
+
 {% endcode %}
 
 O‘yinda alohida fon rasmi mavjud emas. Entryda fon rangi avtomatik ravishda oq rangda bo‘ladi, ammo Pygame Zeroda bu avtomatik ravishda bo‘lib o‘tmaydi. Shuning uchun, bizning ehtiyojimizga ko‘ra fonni oq rangda bo‘yash kerak bo‘ladi. Buni kodlashning uchta usuli mavjud:
@@ -69,17 +111,18 @@ def draw():
 
 Ranglarning ifodasiga kelsak, internetda juda ko'p manbalar mavjud, shuning uchun har bir kishi ushbu materiallar bilan to'g'ridan-to'g'ri tanishib chiqishi yaxshiroqdir. Ma'lumot uchun, nega ranglarni ifodalash uchun RGBning uchta asosiy ranglari ishlatilishi haqida mana bu [havola](https://en.wikipedia.org/wiki/RGB_color_model)dan tekshiring.
 
-Keling, shu vaqtgacha yozilgan kodni ishga tushirib, u kutilganidek ishlashini tekshirib ko‘raylik. Ishga tushirish uchun avvalo dastur kodini faylga saqlash kerak. Dastur kodlari (manba kodlar) saqlanishi lozim bo‘lgan asosiy joy — bu _**\[foydalanuvchi nomi]\mu\_code**_**\\** (quyidagi rasmga qarang).
+Keling, shu vaqtgacha yozilgan kodni ishga tushirib, u kutilganidek ishlashini tekshirib ko‘raylik. Ishga tushirish uchun avvalo dastur kodini faylga saqlash kerak. Dastur kodlari (manba kodlar) saqlanishi lozim bo‘lgan asosiy joy — bu _**\[foydalanuvchi nomi]\mu_code**_**\\** (quyidagi rasmga qarang).
 
 <figure><img src="../.gitbook/assets/image (11).png" alt=""><figcaption></figcaption></figure>
 
 {% hint style="info" %}
-_**Yozilgan dastur kodini saqlaganda, saqlash joyi, albatta, qat’iy belgilanmagan bo‘lib, foydalanuvchi uni istagan joyiga saqlashi mumkin. Biroq, ushbu kitobdagi misol amaliyotlarini bajarishda kerak bo‘ladigan resurslar (rasmlar, fontlar, effekt ovozlari, fon musiqasi)dan foydalanish uchun fayllarni yuqorida aytib o'tilgan Mu editorining asosiy kod saqlash joyi (\[foydalanuvchi nomi]\mu\_code\\)ga saqlashingizni so‘raymiz.**_ Nega bunday qilish kerakligi haqida keyingi qismlarda batafsil tushuntiriladi.
+_**Yozilgan dastur kodini saqlaganda, saqlash joyi, albatta, qat’iy belgilanmagan bo‘lib, foydalanuvchi uni istagan joyiga saqlashi mumkin. Biroq, ushbu kitobdagi misol amaliyotlarini bajarishda kerak bo‘ladigan resurslar (rasmlar, fontlar, effekt ovozlari, fon musiqasi)dan foydalanish uchun fayllarni yuqorida aytib o'tilgan Mu editorining asosiy kod saqlash joyi (\[foydalanuvchi nomi]\mu_code\\)ga saqlashingizni so‘raymiz.**_ Nega bunday qilish kerakligi haqida keyingi qismlarda batafsil tushuntiriladi.
 {% endhint %}
 
 Dastur kodini saqlab bo‘lganingizdan so‘ng, endi F5 tugmasi (Ishga tushirishning tezkor tugumasi)ni bosib, uni ishga tushiring. Ekran oq rang bilan to‘g‘ri bo‘yalgan bo‘ladi. Ekran rangini yuqorida o‘rgangan uchta usulni qo‘llab o‘zgartirib ko‘rish sizga amaliyot uchun topshiriq sifatida qoldiriladi.
 
 {% code lineNumbers="true" %}
+
 ```python
 from pgzhelper import *
 
@@ -90,6 +133,7 @@ HEIGHT = 270
 def draw():
     screen.fill('white')
 ```
+
 {% endcode %}
 
 Endi keyingi qadam — o‘yin qahramonlari bo‘lgan «Kuchukcha» va «Mushukcha» obyektlarini chaqirib, ularni ekranga joylashtirishdir. Buni kodlash uchun har bir obyektning tashqi ko‘rinishini ifodalovchi rasm fayllari kerak bo‘ladi.
@@ -98,7 +142,7 @@ Entry blokli kodlashdagi tajribangizni eslang. O‘yinni yaratishda birinchi qil
 
 ### **Pygame Zeroda resurlarni boshqarish**
 
-Biroq, Entryda bo‘lgani kabi, agar o‘yinda foydalaniladigan obyektlar dasturga oldindan kiritilmagan bo‘lsa, o‘yin uchun kerak bo‘lgan rasm fayllarini kiritib, keyin kodlashni boshlashingiz kerak edi. Xuddi shunday, agar kodlashda foydalaniladigan rasmlar oldindan kiritilgan rasmlar bo‘lmasa, ularni alohida saqlash kerak bo‘ladi. Saqlash yo‘li — bu Mu editori o‘rnatilganda avtomatik ravishda yaratiladigan _**\[foydalanuvchi nomi]\mu\_code\images**_ papkasi(direktoriyasi) va rasmlar shu papkada joylashishi kerak bo‘ladi.
+Biroq, Entryda bo‘lgani kabi, agar o‘yinda foydalaniladigan obyektlar dasturga oldindan kiritilmagan bo‘lsa, o‘yin uchun kerak bo‘lgan rasm fayllarini kiritib, keyin kodlashni boshlashingiz kerak edi. Xuddi shunday, agar kodlashda foydalaniladigan rasmlar oldindan kiritilgan rasmlar bo‘lmasa, ularni alohida saqlash kerak bo‘ladi. Saqlash yo‘li — bu Mu editori o‘rnatilganda avtomatik ravishda yaratiladigan _**\[foydalanuvchi nomi]\mu_code\images**_ papkasi(direktoriyasi) va rasmlar shu papkada joylashishi kerak bo‘ladi.
 
 Ushbu papkaning joylashuvini osongina topmoqchi bo‘lsangiz, Mu editoridagi menyu panelidagi **"Rasmlar" tugmasi**ni bosing. Bu tugma siz foydalanayotgan rasmlar saqlangan papkani darhol ochib beradi. Papka ichida ushbu kitobda foydalaniladigan rasmlar sizning qulayligingiz uchun oldindan saqlanganini ko‘rishingiz mumkin. Manba kodini asosiy saqlash joyiga saqlashingizni so‘raganimizning sababi, biz ushbu oldindan saqlangan rasmlardan foydalanib, qo‘shimcha resurslar bilan bog‘liq ishlarni chetlab o‘tib, faqat kodlashga e'tibor qaratishingiz uchun edi.
 
@@ -112,7 +156,7 @@ Aytgancha, **o'yinni dasturlashda zarur bo'lgan resurslarni (rasmlar, fontlar, o
 \
 Shunga tegishli Mu editorning qo'llanmasiga qarang:
 
-[https://codewith.mu/en/howto/1.2/pgzero\_sounds\_images](https://codewith.mu/en/howto/1.2/pgzero_sounds_images)
+[https://codewith.mu/en/howto/1.2/pgzero_sounds_images](https://codewith.mu/en/howto/1.2/pgzero_sounds_images)
 {% endhint %}
 
 Keyingi keltiriladigan ma’lumotlar siz bilishingiz kerak bo'lgani uchun berilgan. Biz foydalanayotgan maxsus Mu Editori holatida, kodlashda kerak bo‘ladigan barcha resurslar (rasmlar, ovozlar va hokazo) sizga qulay bo'lish uchun oldindan kiritib qo‘yilgan, shuning uchun bunday qo‘shimcha ishlar talab qilinmaydi. Biroq, bu qism Entryda har bir obyektning rasmlarini qanday olib kirish mumkinligi bilan qiziqadiganlar uchun qo‘shimcha tushuntirishdir.

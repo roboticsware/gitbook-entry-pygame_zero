@@ -10,11 +10,11 @@ _Ushbu kitob_ [_"Entry boshlang'ich kitobi"_](https://ufe.gitbook.io/entry_basic
 
 #### O'zgarishlar tarixi:
 
-| Versiya | Sana       | Tavsif                                               |
-| ------- | ---------- | ---------------------------------------------------- |
-| v1      | 25/07/2024 | Birinchi versiya chiqishi                            |
-| v1.2    | 21/10/2024 | 5.1.1 bob mazmunini to'ldirish va 6-misolni tuzatish |
-|         |            |                                                      |
+| Versiya | Sana       | Tavsif                                                                 |
+| ------- | ---------- | ---------------------------------------------------------------------- |
+| v1      | 25/07/2024 | Birinchi versiya chiqishi                                              |
+| v1.2    | 21/10/2024 | 5.1.1 bob mazmunini to'ldirish va 6-misolni tuzatish                   |
+| v1.3    | 30/10/2026 | Misol kodlari to'liq bloklamaydigan (non-blocking) usulga o'zgartirildi |
 
 **Muallif: JJ (**[comseong@](mailto:comseong@gmail.com)[mail.com](mailto:comseong@gmail.com)**)**
 
