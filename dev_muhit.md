@@ -39,8 +39,7 @@ Biz tanlagan dasturlash rejimining to'g'riligini joriy tanlangan dasturlash muhi
 {% hint style="info" %}
 **Yuqoridagi editor oynasi avval aytib o'tilganidek, ishlab chiqarilayotgan maxsus versiyadir. Ko'rib turganingizdek, ba'zi o'zbekcha tarjimalar qo'llanilgan va maqsad uni o'zbek tiliga to'liq tarjima qilishdir. Biroq, to'liq tarjima ko'p vaqt talab etadi, biz sizning ishtirokingizni kutmoqdamiz. Tarjimani tezda yakunlash uchun iloji boricha ko'proq odamlarning ishtirokini intiqlik bilan kutamiz va umid qilamizki, hamma birgalikda imtiyozlardan bahramand bo'ladi. Biz har doim o'z vaqtini hamma uchun bag'ishlashga va ixtiyoriy ravishda ishtirok etishga tayyor bo'lganlarni kutamiz.** 🙏
 
-\
-Tarjimaga qo'shilish havolasi: [https://crowdin.com/project/mu-editor/invite/public?h=f5e4f58d021fb3818e3e368fc105971b1916048\&show\_welcome](https://crowdin.com/project/mu-editor/invite/public?h=f5e4f58d021fb3818e3e368fc105971b1916048\&show_welcome)
+Tarjimaga qo'shilish havolasi: [https://crowdin.com/project/mu-editor/invite/public?h=f5e4f58d021fb3818e3e368fc105971b1916048\&show_welcome](https://crowdin.com/project/mu-editor/invite/public?h=f5e4f58d021fb3818e3e368fc105971b1916048&show_welcome)
 {% endhint %}
 
 Shu bilan biz kodlashni boshlash uchun dastlabki tayyorgarlikni yakunladik va endi keyingi mashg'ulotdan boshlab bizning ta'limimiz uchun optimallashtirilgan maxsus Mu editori yordamida haqiqiy Python kodlashni boshlaymiz.

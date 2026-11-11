@@ -6,8 +6,6 @@ Ammo qahramonlarning suhbati 10 ta, 100 ta gapga ko'payib ketsa nima bo'ladi? Ha
 
 Haqiqiy o'yin dasturlashda bunday ko'p bosqichli suhbatlar yoki holat o'zgarishlarini boshqarishda **"suhbat bosqichini bildiruvchi holat o'zgaruvchisi (State Variable)"** va **`clock.schedule_interval`** birlashtirilib, yagona taymer yordamida ixcham va toza boshqariladi. Ushbu ilovada aynan shu ilg'or kodlash usulini ko'rib chiqamiz.
 
----
-
 ### Suhbatni boshqarish bo'yicha to'liq kod
 
 {% code lineNumbers="true" %}
@@ -51,8 +49,6 @@ def draw():
 ```
 
 {% endcode %}
-
----
 
 ### Kodning chuqur tahlili
 

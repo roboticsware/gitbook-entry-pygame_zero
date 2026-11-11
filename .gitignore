@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# OS & Temporary files
+.DS_Store
+Thumbs.db
+~*
+*~
+~$*
+
+# Build artifacts & cache
+pub/mermaid_cache/

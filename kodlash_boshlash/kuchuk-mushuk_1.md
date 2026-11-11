@@ -60,7 +60,7 @@ Juda katta hajmdagi professional dasturlarda nomlar chalkashishining (nomlar to'
 
 Biz yaxshi bilganimizdek, Entrydagi koordinatalar tizimi quyidagi chapdagi rasmda ko'rsatilgan va uning xususiyati shundaki, ekranning belgilangan o‘lchami (kengligi 480 piksel, balandligi 270 piksel) bor va ekranning markazi x va y koordinatalarining boshlanish nuqtasi (0, 0) hisoblanadi. Boshqa tomondan, **Pygame koordinatalar tizimida ekranning umumiy o'lchamini foydalanuvchi o'zi belgilashi mumkin, ammo bu holda koordinatalarning boshlanish nuqtasi (0, 0) yuqori chap burchakda joylashgan bo'ladi va o'ngga va pastga qarab qiymatlar oshib boradi.**
 
-<table><thead><tr><th align="center">Entry</th><th align="center">Pygame</th><th data-hidden></th></tr></thead><tbody><tr><td align="center"><img src="../.gitbook/assets/image (33).png" alt="" data-size="original"></td><td align="center"><img src="../.gitbook/assets/image (32).png" alt="" data-size="original"></td><td></td></tr></tbody></table>
+<table><thead><tr><th align="center">Entry</th><th align="center">Pygame</th></tr></thead><tbody><tr><td align="center"><img src="../.gitbook/assets/image (33).png" alt="" data-size="original"></td><td align="center"><img src="../.gitbook/assets/image (32).png" alt="" data-size="original"></td></tr></tbody></table>
 
 Keling, hozircha Entryning natijalar ekrani hajmini taqlid qilaylik. Shuning uchun ekranning kengligi va balandligi mos ravishda 480 va 270 pikselni tashkil qiladi va shunga asoslanib, kod quyidagicha bo'ladi:
 
@@ -93,7 +93,7 @@ _**draw** funksiyasi oldingi bobda ko'rganimizdek, Pygame Zero o'yin siklida mav
 
 Keyin rangni RGBning uchta asosiy rangi (qizil, yashil, ko'k) kombinatsiyasi orqali ifodalash mumkin, bu yerda har bir asosiy rang maksimal qiymati 256 tadir. Istalgan rangni ifodalash uchun har bir asosiy rangni o'nlik (0 dan 255 gacha) yoki o'n oltili (00 dan FF gacha) sanoq sistemasida ifodalash usullari mavjud.
 
-<table><thead><tr><th width="356"></th><th></th><th data-hidden></th></tr></thead><tbody><tr><td><img src="../.gitbook/assets/image (28).png" alt="" data-size="original"></td><td><div><figure><img src="../.gitbook/assets/image.png" alt="" width="188"><figcaption></figcaption></figure></div></td><td></td></tr></tbody></table>
+<table><thead><tr><th width="356"></th><th></th></tr></thead><tbody><tr><td><img src="../.gitbook/assets/image (28).png" alt="" data-size="original"></td><td><div><figure><img src="../.gitbook/assets/image.png" alt="" width="188"><figcaption></figcaption></figure></div></td></tr></tbody></table>
 
 ### RGB rang qiymatlarining o'nlik ko'rinishida oq rangni kodlash
 
