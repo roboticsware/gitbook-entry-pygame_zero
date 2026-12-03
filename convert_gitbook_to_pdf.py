@@ -579,6 +579,25 @@ figcaption p {
 }
 
 /* ================= Back Cover Page ================= */
+.back-cover-image-container {
+  page: back-cover-style;
+  page-break-before: always;
+  page-break-after: avoid;
+  width: 210mm;
+  height: 297mm;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #0f172a;
+}
+
+.back-cover-image-container img {
+  width: 210mm;
+  height: 297mm;
+  object-fit: cover;
+  display: block;
+}
+
 .back-cover-container {
   page: back-cover-style;
   page-break-before: always;
@@ -1053,6 +1072,7 @@ def build_full_html(chapters, workspace_dir, meta,
                     include_front_cover=True,
                     include_back_cover=True,
                     cover_image_path=None,
+                    back_cover_image_path=None,
                     text_cover=False,
                     include_readme=False):
     """
@@ -1168,7 +1188,20 @@ def build_full_html(chapters, workspace_dir, meta,
     # 3. Generate Back Cover Page
     back_cover_html = ""
     if include_back_cover:
-        back_cover_html = f"""
+        resolved_back_cover_img = None
+        if back_cover_image_path:
+            cand = os.path.normpath(os.path.join(workspace_dir, back_cover_image_path)) if not os.path.isabs(back_cover_image_path) else back_cover_image_path
+            if os.path.exists(cand):
+                resolved_back_cover_img = cand
+
+        if resolved_back_cover_img and not text_cover:
+            back_cover_html = f"""
+<div class="back-cover-image-container">
+  <img src="file://{os.path.abspath(resolved_back_cover_img)}" alt="Back Cover" />
+</div>
+"""
+        else:
+            back_cover_html = f"""
 <div class="back-cover-container">
   <div>
     <span class="back-badge">{meta.get('badge', 'ENTRY & PYGAME ZERO BILAN PYTHON')}</span>
@@ -1329,6 +1362,7 @@ def convert_gitbook_to_pdf(summary_path="SUMMARY.md",
                            translator="Komron (knmv2311@gmail.com)",
                            badge="ENTRY ASOSIDA PYTHON O‘RGANISH",
                            cover_image=".gitbook/assets/By 7 Entry examples, Learn Python_Cover (1080 x 1350px-A4).png",
+                           back_cover_image=None,
                            text_cover=False,
                            include_front_cover=True,
                            include_back_cover=True,
@@ -1376,6 +1410,7 @@ def convert_gitbook_to_pdf(summary_path="SUMMARY.md",
         include_front_cover=include_front_cover,
         include_back_cover=include_back_cover,
         cover_image_path=cover_image,
+        back_cover_image_path=back_cover_image,
         text_cover=text_cover,
         include_readme=include_readme
     )
@@ -1425,6 +1460,7 @@ def main():
     parser.add_argument("--translator", default="Komron (knmv2311@gmail.com)", help="Translator info")
     parser.add_argument("--badge", default="ENTRY ASOSIDA PYTHON O‘RGANISH", help="Cover badge text")
     parser.add_argument("--cover-image", default=".gitbook/assets/By 7 Entry examples, Learn Python_Cover (1080 x 1350px-A4).png", help="Path to front cover image")
+    parser.add_argument("--back-cover-image", default=None, help="Path to back cover image")
     parser.add_argument("--text-cover", action="store_true", help="Force CSS gradient typography cover instead of image cover")
     parser.add_argument("--include-readme", action="store_true", help="Include root README.md in body even if front cover is generated")
     parser.add_argument("--no-cover", action="store_true", help="Exclude both front and back covers")
@@ -1447,6 +1483,7 @@ def main():
         translator=args.translator,
         badge=args.badge,
         cover_image=args.cover_image,
+        back_cover_image=args.back_cover_image,
         text_cover=args.text_cover,
         include_front_cover=include_front_cover,
         include_back_cover=include_back_cover,
